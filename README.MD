@@ -108,3 +108,37 @@ blog/
 | `POST/PUT/DELETE` | `/api/admin/categories` | Admin | Tambah, ubah, atau hapus kategori |
 | `GET/DELETE` | `/api/admin/comments` | Admin | Moderasi & hapus komentar atau balasan |
 | `GET/POST/DELETE` | `/api/admin/users` | Admin | Kelola akun administrator |
+
+---
+
+## Panduan Migrasi ke MongoDB (Opsional)
+
+Karena aplikasi ini menerapkan pemisahan *Service Layer* (`services/Service.js`) dan *Database Layer* (`config/db.js`), perpindahan dari **PGlite (SQL)** ke **MongoDB (NoSQL)** tidak memerlukan perubahan pada `controllers/`, `routes/`, maupun `middlewares/`.
+
+### 1. Instal Mongoose & Atur `.env`
+```bash
+npm install mongoose
+```
+Tambahkan URL koneksi MongoDB di file `.env`:
+```env
+MONGO_URI=mongodb://127.0.0.1:27017/blog_cms
+```
+
+### 2. Salin Data dari PGlite ke MongoDB
+1. Hentikan server Express yang sedang berjalan (`Ctrl + C`) agar folder `pgdata/` tidak terkunci.
+2. Jalankan skrip migrasi otomatis untuk memindahkan seluruh akun admin, kategori, artikel, serta komentar & balasan ke MongoDB:
+   ```bash
+   node scripts/migrate-to-mongo.js
+   ```
+3. Ganti isi `config/db.js` dan `services/Service.js` menggunakan versi **Mongoose (MongoDB)**, lalu nyalakan kembali server (`node src/server.js`).
+
+### 3. Catatan Penyesuaian Frontend untuk MongoDB (`ObjectId`)
+Berbeda dengan PGlite yang menggunakan ID angka (`1, 2, 3`), MongoDB menggunakan `ObjectId` berbentuk string heksadesimal (contoh: `"675e1a..."`). Pastikan hal berikut diterapkan pada file JS di `public/js/` agar kompatibel dengan kedua database:
+
+- **Gunakan perbandingan `String(...)` alih-alih `Number(...)`:**
+  - Pada `getSelectedCategoryIds()` & `setSelectedCategoryIds()` di `public/js/dashboard.js`, ubah konversi `Number(cb.value)` menjadi `String(cb.value)`.
+  - Pada `UserManager.loadUsers()` di `public/js/users.js`, gunakan `String(currentUser.id) === String(u.id)`.
+- **Bungkus parameter ID pada atribut `onclick` dengan tanda kutip tunggal (`'...'`):**
+  - `dashboard.js`: `onclick="editPost('${p.id}')"`, `onclick="deletePost('${p.id}')"`, `onclick="editCategory('${c.id}', ...)"`, `onclick="deleteCategory('${c.id}')"`, dan `onclick="deleteComment('${c.id}')"`.
+  - `users.js`: `onclick="UserManager.deleteUser('${u.id}')"`.
+  - `blog.js`: `onclick="startReply('${c.id}', ...)"`.

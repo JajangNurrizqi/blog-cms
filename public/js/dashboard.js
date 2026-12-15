@@ -220,6 +220,19 @@ function setSelectedCategoryIds(ids = []) {
     });
 }
 
+// // MongoDB
+// function getSelectedCategoryIds() {
+//   const checked = document.querySelectorAll('input[name="categoryIds"]:checked');
+//   return [...checked].map((cb) => String(cb.value));
+// }
+
+// function setSelectedCategoryIds(ids = []) {
+//   const idSet = new Set((ids || []).map(String));
+//   document.querySelectorAll('input[name="categoryIds"]').forEach((cb) => {
+//     cb.checked = idSet.has(String(cb.value));
+//   });
+// }
+
 async function loadCategories() {
     const boxContainer = document.getElementById('category-checkboxes');
     const tbody = document.getElementById('admin-categories-list');
