@@ -1,4 +1,5 @@
 {
+  "$schema": "https://schemastore.org/package",
   "name": "blog-pglite-dashboard",
   "version": "1.0.0",
   "description": "Aplikasi blog lengkap dengan dashboard admin menggunakan Express dan PGlite",
