@@ -1,0 +1,28 @@
+{
+  "name": "blog-pglite-dashboard",
+  "version": "1.0.0",
+  "description": "Aplikasi blog lengkap dengan dashboard admin menggunakan Express dan PGlite",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "keywords": [
+    "blog",
+    "express",
+    "pglite",
+    "bootstrap-6"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "helmet": "^9.0.0",
+    "multer": "^2.5.0"
+  },
+  "engines": {
+    "node": ">=18.11.0"
+  }
+}

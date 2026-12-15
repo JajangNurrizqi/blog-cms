@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="id" data-bs-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>404 - Halaman Tidak Ditemukan</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@100..900&family=Geist:wght@100..900&display=swap"
+        rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+    <link rel="stylesheet" href="/css/mobile.css">
+</head>
+
+<body class="d-flex flex-column min-vh-100">
+
+    <nav class="navbar navbar-expand-lg bg-white border-bottom sticky-top">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/">Blog Saya</a>
+        </div>
+    </nav>
+
+    <main class="container my-auto py-5 text-center" style="max-width: 560px;">
+        <div class="card shadow-sm p-4 p-md-5">
+            <div class="display-1 fw-bold text-secondary mb-2">404</div>
+            <h1 class="h4 fw-bold mb-2" id="not-found-title">Halaman Tidak Ditemukan</h1>
+            <p class="text-secondary small mb-4" id="not-found-desc">
+                Maaf, halaman atau artikel yang Anda cari tidak tersedia, sudah dihapus, atau alamat URL-nya keliru.
+            </p>
+            <div class="d-flex justify-content-center gap-2">
+                <a href="/" class="btn btn-dark btn-sm px-3">← Kembali ke Beranda</a>
+                <button type="button" class="btn btn-outline-secondary btn-sm px-3" onclick="history.back()">Halaman
+                    Sebelumnya</button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Sesuaikan pesan jika diarahkan karena artikel tidak ditemukan (?type=post)
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('type') === 'post') {
+            document.title = '404 - Artikel Tidak Ditemukan';
+            document.getElementById('not-found-title').textContent = 'Artikel Tidak Ditemukan';
+            document.getElementById('not-found-desc').textContent =
+                'Artikel yang Anda cari tidak ditemukan atau masih berstatus draft.';
+        }
+    </script>
+</body>
+
+</html>

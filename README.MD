@@ -1,0 +1,110 @@
+# Blog CMS — Express 5, PGlite & Bootstrap 6
+
+Aplikasi blog dan sistem manajemen konten (CMS) ringan berbasis **Node.js (Express 5)** dan database PostgreSQL *embedded* (**PGlite**), dilengkapi editor **Quill WYSIWYG**, manajemen *multiple category* & *tag*, sistem komentar bertingkat (*reply*), serta keamanan autentikasi modern.
+
+---
+
+## Fitur Utama
+
+### Halaman Publik
+- **Clean URLs:** Navigasi tanpa parameter `?` maupun ekstensi `.html` (`/post/:slug`, `/category/:slug`, `/tag/:tag`).
+- **Pencarian & Filter:** Pencarian judul/isi/tag artikel, filter berdasarkan kategori, serta navigasi *pagination*.
+- **Komentar & Reply:** Wajib mengisi **Nama** dan **Email** (email disembunyikan dari publik), maksimal **3x komentar utama** per IP/Email pada setiap artikel, serta dukungan balasan (*reply*) hingga **20 balasan** per komentar.
+- **Halaman 404 Khusus:** Penanganan otomatis untuk halaman maupun slug artikel yang tidak ditemukan (`/404.html`).
+
+### Dashboard Admin (`/admin/login` & `/admin/dashboard`)
+- **Keamanan Berlapis:** Hashing password `scrypt` + *random salt* (`crypto.timingSafeEqual`), sesi berbasis **HttpOnly Cookie** (`SameSite=Strict`) dengan waktu kedaluwarsa, *rate limiter* anti brute-force login, sanitasi HTML (`DOMPurify`), dan `helmet`.
+- **Quill WYSIWYG + Deferred Image Upload:** Gambar yang disisipkan di editor dipratinjau secara lokal dan baru diunggah ke server saat artikel disimpan.
+- **Auto-Thumbnail & Pembersihan Media:** Gambar pertama di dalam artikel otomatis dijadikan thumbnail (dengan opsi unggah thumbnail manual). File gambar lama otomatis dihapus dari `public/uploads/` saat artikel diedit atau dihapus.
+- **Manajemen Lengkap:** CRUD artikel (*Published* / *Draft*), manajemen kategori (*many-to-many*), moderasi komentar & balasan terkelompok per artikel (*collapsible*), serta manajemen akun admin.
+
+---
+
+## Struktur Proyek
+
+```text
+blog/
+├── config/
+│   └── db.js                  # Koneksi PGlite, migrasi tabel, & helper scrypt
+├── controllers/
+│   └── controller.js          # Request/response handler & manajemen cookie
+├── middlewares/
+│   ├── authMiddleware.js      # Proteksi rute admin, verifikasi token, & rate limiter
+│   ├── errorHandler.js        # Global error handler terpusat
+│   └── uploadMiddleware.js    # Konfigurasi Multer v2 untuk unggah gambar
+├── public/
+│   ├── admin/
+│   │   ├── dashboard.html     # Panel admin (Artikel, Kategori, Komentar, Akun)
+│   │   └── login.html         # Halaman login admin
+│   ├── css/
+│   │   └── mobile.css         # Gaya responsif & penyesuaian gambar artikel
+│   ├── js/
+│   │   ├── api.js             # Wrapper Fetch API dengan kredensial cookie
+│   │   ├── blog.js            # Logika beranda, detail artikel, & komentar/reply
+│   │   ├── dashboard.js       # Logika editor Quill, kategori, & moderasi
+│   │   ├── users.js           # Manajemen akun admin
+│   │   └── utils.js           # Sanitasi, format tanggal/waktu, Toast, & Dialog
+│   ├── uploads/               # Direktori penyimpanan gambar unggahan
+│   ├── 404.html               # Halaman Not Found
+│   ├── index.html             # Halaman utama blog
+│   └── post.html              # Halaman baca artikel
+├── routes/
+│   └── Routes.js              # Definisi rute API publik & admin
+├── services/
+│   └── Service.js             # Logika bisnis & query database
+├── src/
+│   └── server.js              # Entry point server Express & Clean URLs
+├── utils/
+│   ├── AppError.js            # Custom error class operasional
+│   └── catchAsync.js          # Wrapper async error handler
+├── .env                       # Variabel lingkungan (opsional)
+└── package.json
+```
+
+---
+
+## Instalasi & Menjalankan Aplikasi
+
+1. **Instal dependensi:**
+   ```bash
+   npm install
+   ```
+
+2. **Konfigurasi Environment (Opsional):**
+   Buat file `.env` di root proyek jika ingin menyesuaikan port, rahasia token, atau password admin bawaan:
+   ```env
+   PORT=3000
+   JWT_SECRET=ganti-dengan-kunci-rahasia-yang-panjang
+   ADMIN_PASSWORD=admin123
+   NODE_ENV=development
+   ```
+
+3. **Jalankan server:**
+   ```bash
+   node src/server.js
+   ```
+   *(Database lokal akan otomatis dibuat di folder `pgdata/` pada saat server pertama kali dijalankan).*
+
+4. **Akses Aplikasi:**
+   - **Beranda Blog:** `http://localhost:3000`
+   - **Login Admin:** `http://localhost:3000/admin/login`
+   - **Kredensial Bawaan:** Username `admin` | Password `admin123` *(segera ganti atau buat akun baru setelah login)*.
+
+---
+
+## Daftar Endpoint API Utama
+
+| Method | Endpoint | Akses | Keterangan |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/api/auth/login` | Publik | Login admin & set `HttpOnly` cookie |
+| `POST` | `/api/auth/logout` | Publik | Hapus sesi cookie admin |
+| `GET` | `/api/categories` | Publik | Ambil daftar kategori beserta jumlah artikel |
+| `GET` | `/api/posts` | Publik | Daftar artikel (`?search=`, `?category=`, `?tag=`, `?page=`) |
+| `GET` | `/api/posts/:slug` | Publik | Detail artikel beserta komentar & balasan |
+| `POST` | `/api/posts/:postId/comments` | Publik | Kirim komentar utama (maks 3x) atau reply (maks 20x) |
+| `POST` | `/api/admin/upload-image` | Admin | Unggah gambar dari editor Quill |
+| `GET/POST` | `/api/admin/posts` | Admin | Kelola daftar & tambah artikel baru |
+| `PUT/DELETE` | `/api/admin/posts/:id` | Admin | Perbarui atau hapus artikel beserta medianya |
+| `POST/PUT/DELETE` | `/api/admin/categories` | Admin | Tambah, ubah, atau hapus kategori |
+| `GET/DELETE` | `/api/admin/comments` | Admin | Moderasi & hapus komentar atau balasan |
+| `GET/POST/DELETE` | `/api/admin/users` | Admin | Kelola akun administrator |

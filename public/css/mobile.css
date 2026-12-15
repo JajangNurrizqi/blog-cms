@@ -1,0 +1,44 @@
+/* Penyesuaian tambahan di atas Bootstrap 6 */
+:root {
+--bs-body-font-family: "Geist", system-ui, sans-serif;
+--bs-font-mono: "Geist Mono", ui-monospace, monospace;
+}
+
+body {
+  background-color: #f8f9fa;
+}
+
+.post-content {
+  white-space: pre-line;
+  line-height: 1.8;
+  font-size: 1.05rem;
+}
+
+/* Membuat semua gambar di dalam isi artikel & editor pas dengan lebar kontainer */
+.ql-editor img,
+.markdown-body img {
+  display: block;
+  max-width: 100%;
+  width: auto;
+  height: auto;
+  max-height: 520px;
+  object-fit: contain;
+  margin: 1.25rem auto;
+  border-radius: 8px;
+}
+
+@media (max-width: 767.98px) {
+  .navbar-brand {
+    font-size: 1.15rem;
+  }
+
+  .card-title {
+    font-size: 1.2rem;
+  }
+
+  .table-responsive .btn {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.8rem;
+  }
+  .card-img-top, #thumbnail-dropzone { height: 200px !important; }
+}

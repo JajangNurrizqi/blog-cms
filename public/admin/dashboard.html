@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="id" data-bs-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Admin - Blog Saya</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@100..900&family=Geist:wght@100..900&display=swap"
+        rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+    <link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet" />
+
+    <link rel="stylesheet" href="/css/mobile.css">
+</head>
+
+<body>
+
+    <!-- Navbar Admin -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/admin/dashboard">Admin Panel</a>
+            <div class="d-flex align-items-center gap-2">
+                <a href="/" target="_blank" class="btn btn-outline-light btn-sm">Lihat Blog ↗</a>
+                <button id="btn-logout" class="btn btn-danger btn-sm">Keluar</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container-fluid px-4 my-4">
+        <!-- Navigasi Tab Bootstrap 6 -->
+        <ul class="nav nav-tabs mb-4" id="adminTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="posts-tab" data-bs-toggle="tab" data-bs-target="#tab-posts"
+                    type="button" role="tab">
+                    Artikel Blog
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="categories-tab" data-bs-toggle="tab" data-bs-target="#tab-categories"
+                    type="button" role="tab">
+                    Kategori
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="comments-tab" data-bs-toggle="tab" data-bs-target="#tab-comments"
+                    type="button" role="tab">
+                    Moderasi Komentar
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="users-tab" data-bs-toggle="tab" data-bs-target="#tab-users" type="button"
+                    role="tab">
+                    Akun Admin
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content">
+            <!-- TAB 1: ARTIKEL BLOG (Kiri 60% Form, Kanan 40% Daftar Artikel) -->
+            <div class="tab-pane fade show active" id="tab-posts" role="tabpanel">
+                <div class="d-flex flex-column flex-lg-row align-items-start gap-4">
+                    <!-- Kiri: Form Artikel -->
+                    <div class="w-100 admin-col-form">
+                        <div class="card shadow-sm">
+                            <div class="card-body">
+                                <h5 class="card-title fw-bold mb-3" id="form-post-title">Tulis Artikel Baru</h5>
+                                <form id="post-form" enctype="multipart/form-data">
+                                    <input type="hidden" id="post-id" name="id">
+
+                                    <div class="mb-3">
+                                        <label for="title" class="form-label">Judul Artikel</label>
+                                        <input type="text" class="form-control" id="title" name="title" required>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Thumbnail Artikel (Klik untuk pilih)</label>
+                                        <input type="file" class="d-none" id="thumbnail" name="thumbnail"
+                                            accept="image/*">
+                                        <div id="thumbnail-dropzone"
+                                            class="border rounded-3 bg-subtle text-center position-relative overflow-hidden d-flex align-items-center justify-content-center"
+                                            style="cursor: pointer; height: 260px;">
+                                            <img id="thumbnail-preview" class="w-100 h-100 object-fit-cover d-none"
+                                                alt="Preview Thumbnail">
+                                            <div id="thumbnail-placeholder" class="fg-muted small p-3">
+                                                <div class="fw-semibold">Klik untuk pilih thumbnail manual</div>
+                                                <div>(Opsional — otomatis memakai gambar pertama dari isi artikel)</div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="status" class="form-label">Status</label>
+                                        <select class="form-select" id="status" name="status">
+                                            <option value="published">Published (Tayang)</option>
+                                            <option value="draft">Draft (Sembunyikan)</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Kategori (Bisa pilih lebih dari satu)</label>
+                                        <div id="category-checkboxes"
+                                            class="d-flex flex-wrap gap-3 p-2 border rounded bg-subtle">
+                                            <span class="fg-muted small">Memuat kategori...</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="tags" class="form-label">Tags (pisah koma)</label>
+                                        <input type="text" class="form-control" id="tags" name="tags"
+                                            placeholder="misal: tutorial, nodejs, tips">
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Isi Artikel</label>
+                                        <div id="editor-container" class="bg-base" style="height: 280px;"></div>
+                                    </div>
+
+                                    <div class="d-flex gap-2">
+                                        <button type="submit" class="btn btn-primary" id="btn-save-post">Simpan
+                                            Artikel</button>
+                                        <button type="button" class="btn btn-secondary d-none"
+                                            id="btn-cancel-edit">Batal Edit</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kanan: Daftar Artikel -->
+                    <div class="w-100 admin-col-list" style="min-width: 0;">
+                        <div class="card shadow-sm">
+                            <div class="card-body">
+                                <h5 class="card-title fw-bold mb-3">Daftar Artikel</h5>
+                                <div class="table-responsive">
+                                    <table class="table table-hover align-middle">
+                                        <thead class="bg-subtle">
+                                            <tr>
+                                                <th>Judul & Kategori</th>
+                                                <th>Status</th>
+                                                <th>Tanggal</th>
+                                                <th class="text-end">Aksi</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="admin-posts-list">
+                                            <tr>
+                                                <td colspan="4" class="text-center fg-muted">Memuat data...</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: KATEGORI (Kiri 60% Form Kategori, Kanan 40% Daftar Kategori) -->
+            <div class="tab-pane fade" id="tab-categories" role="tabpanel">
+                <div class="d-flex flex-column flex-lg-row align-items-start gap-4">
+                    <!-- Kiri: Form Kategori -->
+                    <div class="w-100 admin-col-form">
+                        <div class="card shadow-sm">
+                            <div class="card-body">
+                                <h5 class="card-title fw-bold mb-3" id="form-category-title">Tambah Kategori</h5>
+                                <form id="category-form">
+                                    <input type="hidden" id="category-id" name="id">
+                                    <div class="mb-3">
+                                        <label for="new-category-name" class="form-label">Nama Kategori</label>
+                                        <input type="text" class="form-control" id="new-category-name" name="name"
+                                            placeholder="misal: Pemrograman" required>
+                                    </div>
+                                    <div class="d-flex gap-2">
+                                        <button type="submit" class="btn btn-primary" id="btn-save-category">Tambah
+                                            Kategori</button>
+                                        <button type="button" class="btn btn-secondary d-none"
+                                            id="btn-cancel-category">Batal</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kanan: Daftar Kategori -->
+                    <div class="w-100 admin-col-list" style="min-width: 0;">
+                        <div class="card shadow-sm">
+                            <div class="card-body">
+                                <h5 class="card-title fw-bold mb-3">Daftar Kategori</h5>
+                                <div class="table-responsive">
+                                    <table class="table table-hover align-middle">
+                                        <thead class="bg-subtle">
+                                            <tr>
+                                                <th>Nama Kategori</th>
+                                                <th>Slug</th>
+                                                <th>Artikel</th>
+                                                <th class="text-end">Aksi</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="admin-categories-list">
+                                            <tr>
+                                                <td colspan="4" class="text-center fg-muted">Memuat kategori...</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- TAB 3: MODERASI KOMENTAR -->
+            <div class="tab-pane fade" id="tab-comments" role="tabpanel">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title fw-bold mb-3">Semua Komentar & Balasan</h5>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead class="bg-subtle">
+                                    <tr>
+                                        <th>Pengirim, Email & IP</th>
+                                        <th>Komentar</th>
+                                        <th>Status / Balasan</th>
+                                        <th class="text-end">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-comments-list">
+                                    <tr>
+                                        <td colspan="4" class="text-center fg-muted">Memuat komentar...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 4: AKUN ADMIN (Kiri 60% Form Akun, Kanan 40% Daftar Akun) -->
+            <div class="tab-pane fade" id="tab-users" role="tabpanel">
+                <div class="d-flex flex-column flex-lg-row align-items-start gap-4">
+                    <!-- Kiri: Form Akun Admin -->
+                    <div class="w-100 admin-col-form">
+                        <div class="card shadow-sm">
+                            <div class="card-body">
+                                <h5 class="card-title fw-bold mb-3">Tambah Akun Admin</h5>
+                                <form id="user-form">
+                                    <div class="mb-3">
+                                        <label for="new-username" class="form-label">Username</label>
+                                        <input type="text" class="form-control" id="new-username" name="username"
+                                            required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="new-password" class="form-label">Password</label>
+                                        <input type="password" class="form-control" id="new-password" name="password"
+                                            required>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">Tambah Akun</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kanan: Daftar Akun Terdaftar -->
+                    <div class="w-100 admin-col-list" style="min-width: 0;">
+                        <div class="card shadow-sm">
+                            <div class="card-body">
+                                <h5 class="card-title fw-bold mb-3">Daftar Akun Terdaftar</h5>
+                                <div class="table-responsive">
+                                    <table class="table table-hover align-middle">
+                                        <thead class="bg-subtle">
+                                            <tr>
+                                                <th>ID</th>
+                                                <th>Username</th>
+                                                <th>Role</th>
+                                                <th>Dibuat</th>
+                                                <th class="text-end">Aksi</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="admin-users-list">
+                                            <tr>
+                                                <td colspan="5" class="text-center fg-muted">Memuat akun...</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Include the Quill library -->
+    <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+
+    <!-- <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+"
+        crossorigin="anonymous"></script> -->
+    <script src="/js/utils.js"></script>
+    <script src="/js/api.js"></script>
+    <script src="/js/users.js"></script>
+    <script src="/js/dashboard.js"></script>
+</body>
+
+</html>
