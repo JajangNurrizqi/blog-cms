@@ -144,7 +144,7 @@ async function loadPublicPosts() {
           ${cleanExcerpt ? `<p class="card-text text-secondary">${Utils.escapeHTML(cleanExcerpt)}...</p>` : ''}
           ${tagsList.length > 0 ? `
             <div class="d-flex flex-wrap gap-1 mb-3">
-              ${tagsList.map(t => `<span class="badge bg-light text-secondary border" style="cursor:pointer;" onclick="filterByTag('${Utils.escapeHTML(t)}')">#${Utils.escapeHTML(t)}</span>`).join('')}
+              ${tagsList.map(t => `<span class="badge bg-body text-secondary border" style="cursor:pointer;" onclick="filterByTag('${Utils.escapeHTML(t)}')">#${Utils.escapeHTML(t)}</span>`).join('')}
             </div>
           ` : ''}
           <a href="/post/${encodeURIComponent(post.slug)}" class="btn btn-sm btn-primary">Baca Selengkapnya →</a>
@@ -241,7 +241,7 @@ async function loadSinglePost() {
         ${tagsList.length > 0 ? `
           <div class="mt-4 pt-3 border-top d-flex flex-wrap gap-2">
             <span class="small text-secondary fw-semibold">Tags:</span>
-            ${tagsList.map(t => `<a href="/tag/${encodeURIComponent(t)}" class="badge bg-light text-dark border text-decoration-none">#${Utils.escapeHTML(t)}</a>`).join('')}
+            ${tagsList.map(t => `<a href="/tag/${encodeURIComponent(t)}" class="badge bg-body text-dark border text-decoration-none">#${Utils.escapeHTML(t)}</a>`).join('')}
           </div>
         ` : ''}
       </div>
@@ -284,7 +284,7 @@ function renderComments(allComments) {
         const canReply = replies.length < 20;
 
         return `
-      <div class="card bg-white">
+      <div class="card bg-body">
         <div class="card-body py-3">
           <div class="d-flex justify-content-between align-items-center mb-1">
             <strong class="small">${Utils.escapeHTML(c.author_name)}</strong>
@@ -301,7 +301,7 @@ function renderComments(allComments) {
           ${replies.length > 0 ? `
             <div class="mt-3 ps-3 border-start border-2 vstack gap-2">
               ${replies.map(r => `
-                <div class="bg-light rounded p-2">
+                <div class="bg-body rounded p-2">
                   <div class="d-flex justify-content-between align-items-center mb-1">
                     <strong class="small">${Utils.escapeHTML(r.author_name)}</strong>
                     <span class="text-secondary" style="font-size: 0.7rem;">${Utils.formatDate(r.created_at)}</span>
