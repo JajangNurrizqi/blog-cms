@@ -20,45 +20,54 @@ Aplikasi blog dan sistem manajemen konten (CMS) ringan berbasis **Node.js (Expre
 
 ---
 
-## Struktur Proyek
+## Struktur Direktori
 
 ```text
 blog/
-├── config/
-│   └── db.js                  # Koneksi PGlite, migrasi tabel, & helper scrypt
-├── controllers/
-│   └── controller.js          # Request/response handler & manajemen cookie
-├── middlewares/
-│   ├── authMiddleware.js      # Proteksi rute admin, verifikasi token, & rate limiter
-│   ├── errorHandler.js        # Global error handler terpusat
-│   └── uploadMiddleware.js    # Konfigurasi Multer v2 untuk unggah gambar
-├── public/
+├── private/                   # Aset & halaman khusus admin (dilindungi middleware protect)
 │   ├── admin/
-│   │   ├── dashboard.html     # Panel admin (Artikel, Kategori, Komentar, Akun)
+│   │   └── dashboard.html     # Panel admin (Artikel, Kategori, Komentar, Akun)
+│   └── js/
+│       ├── dashboard.js       # Logika editor Quill, kategori, & moderasi
+│       └── users.js           # Manajemen akun admin
+├── public/                    # Aset & halaman statis publik
+│   ├── admin/
 │   │   └── login.html         # Halaman login admin
 │   ├── css/
 │   │   └── mobile.css         # Gaya responsif & penyesuaian gambar artikel
 │   ├── js/
 │   │   ├── api.js             # Wrapper Fetch API dengan kredensial cookie
 │   │   ├── blog.js            # Logika beranda, detail artikel, & komentar/reply
-│   │   ├── dashboard.js       # Logika editor Quill, kategori, & moderasi
-│   │   ├── users.js           # Manajemen akun admin
 │   │   └── utils.js           # Sanitasi, format tanggal/waktu, Toast, & Dialog
 │   ├── uploads/               # Direktori penyimpanan gambar unggahan
 │   ├── 404.html               # Halaman Not Found
 │   ├── index.html             # Halaman utama blog
 │   └── post.html              # Halaman baca artikel
-├── routes/
-│   └── Routes.js              # Definisi rute API publik & admin
-├── services/
-│   └── Service.js             # Logika bisnis & query database
 ├── src/
-│   └── server.js              # Entry point server Express & Clean URLs
-├── utils/
-│   ├── AppError.js            # Custom error class operasional
-│   └── catchAsync.js          # Wrapper async error handler
-├── .env                       # Variabel lingkungan (opsional)
-└── package.json
+│   ├── config/
+│   │   ├── db.js              # Koneksi PGlite, migrasi tabel, & helper scrypt
+│   │   └── dbmongo.js         # Koneksi & konfigurasi untuk database MongoDB
+│   ├── controllers/
+│   │   └── controller.js      # Request/response handler & manajemen cookie
+│   ├── middlewares/
+│   │   ├── authMiddleware.js  # Proteksi rute admin, verifikasi token, & rate limiter
+│   │   ├── errorHandler.js    # Global error handler terpusat
+│   │   └── uploadMiddleware.js# Konfigurasi Multer v2 untuk unggah gambar
+│   ├── routes/
+│   │   └── Routes.js          # Definisi rute API publik & admin
+│   ├── services/
+│   │   ├── Service.js         # Logika bisnis & query untuk database PGlite
+│   │   └── ServiceMongo.js    # Logika bisnis & query untuk database MongoDB
+│   ├── utils/
+│   │   ├── AppError.js        # Custom error class operasional
+│   │   └── catchAsync.js      # Wrapper async error handler
+│   └── server.js              # Entry point server Express, proteksi aset, & Clean URLs
+├── .env                       # Variabel lingkungan (rahasia, diabaikan Git)
+├── .gitignore                 # Daftar file/folder yang diabaikan Git
+├── env.example                # Contoh template konfigurasi .env
+├── migrate-to-mongo.js        # Skrip migrasi data dari PGlite ke MongoDB (jika diperlukan & jika sudah ada pglitenya)
+├── package.json               # Daftar dependensi & skrip NPM
+└── README.MD                  # Dokumentasi proyek
 ```
 
 ---
@@ -73,10 +82,20 @@ blog/
 2. **Konfigurasi Environment (Opsional):**
    Buat file `.env` di root proyek jika ingin menyesuaikan port, rahasia token, atau password admin bawaan:
    ```env
+   # Konfigurasi Server
    PORT=3000
-   JWT_SECRET=ganti-dengan-kunci-rahasia-yang-panjang
-   ADMIN_PASSWORD=admin123
    NODE_ENV=development
+
+   # Keamanan & Autentikasi (Ganti dengan string acak panjang di production)
+   JWT_SECRET=ganti_dengan_kunci_rahasia_jwt_yang_panjang_dan_acak
+   ADMIN_PASSWORD=ganti_dengan_password_admin_yang_kuat
+
+   # Database Utama (PGlite Lokal)
+   DB_PATH=./pgdata
+
+   # Database Alternatif / Migrasi (MongoDB - Hapus tanda # jika menggunakan MongoDB)
+   # MONGODB_URI=mongodb+srv://username:password@cluster0.xxxxx.mongodb.net/nama_database_blog?retryWrites=true&w=majority
+
    ```
 
 3. **Jalankan server:**
