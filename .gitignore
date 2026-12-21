@@ -1,3 +1,13 @@
-node_modules
-pgdata
+# Dependencies
+node_modules/
+
+# Database
+pgdata/
+
+# Environment variables
 .env
+.env.*
+
+# User uploads
+src/public/uploads/
+public/uploads/
