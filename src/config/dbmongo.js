@@ -70,7 +70,7 @@ async function initDB() {
         if (!adminExists) {
             await User.create({
                 username: 'admin',
-                password: hashPassword(process.env.ADMIN_PASSWORD || 'admin123'),
+                password: hashPassword(process.env.ADMIN_PASSWORD),
                 role: 'admin'
             });
         }

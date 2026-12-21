@@ -93,7 +93,7 @@ async function initDB() {
     // Seed akun admin default
     const adminCheck = await db.query('SELECT id FROM users WHERE username = $1', ['admin']);
     if (adminCheck.rows.length === 0) {
-      const defaultPass = hashPassword(process.env.ADMIN_PASSWORD || 'admin123');
+      const defaultPass = hashPassword(process.env.ADMIN_PASSWORD);
       await db.query(
         'INSERT INTO users (username, password, role) VALUES ($1, $2, $3)',
         ['admin', defaultPass, 'admin']
