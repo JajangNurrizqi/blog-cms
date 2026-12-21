@@ -4,9 +4,14 @@ const path = require('path');
 const { db, initDB } = require('./config/db');
 const routes = require('./routes/Routes');
 const errorHandler = require('./middlewares/errorHandler');
+// import protect middleware
+const { protect } = require('./middlewares/authMiddleware');
 const AppError = require('./utils/AppError');
 const helmet = require('helmet');
+
+// def folder direktori
 const publicDir = path.join(process.cwd(), 'public');
+const privateDir = path.join(process.cwd(), 'private');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -21,11 +26,35 @@ app.use(helmet({ contentSecurityPolicy: false }));
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 
-// File Statis (CSS, JS, Uploads)
-app.use(express.static(publicDir));
+// Helper middleware: Jika belum login saat buka halaman HTML admin, redirect ke /admin/login
+const protectPage = (req, res, next) => {
+  protect(req, res, (err) => {
+    if (err) return res.redirect('/admin/login');
+    next();
+  });
+};
 
-// Rute API
-app.use('/api', routes);
+// ========================
+// PROTEKSI ASET & HALAMAN ADMIN
+// ========================
+// Daftar file JS yang hanya boleh diunduh oleh admin yang sudah login
+const protectedJsFiles = [
+  '/js/dashboard.js',
+  '/js/users.js'
+];
+
+app.get(protectedJsFiles, protect, (req, res) => {
+  // Mengambil nama file (misal: 'users.js') dan mengirimkannya dari folder private/js
+  const fileName = path.basename(req.path);
+  res.sendFile(path.join(privateDir, 'js', fileName));
+});
+
+app.get('/admin/dashboard', protectPage, (req, res) => {
+  res.sendFile(path.join(privateDir, 'admin', 'dashboard.html'));
+});
+
+// File Statis Publik (CSS, JS Umum, Uploads, login.html)
+app.use(express.static(publicDir));
 
 // Rute API
 app.use('/api', routes);
@@ -47,10 +76,6 @@ app.get('/admin', (req, res) => {
 
 app.get('/admin/login', (req, res) => {
   res.sendFile(path.join(publicDir, 'admin', 'login.html'));
-});
-
-app.get('/admin/dashboard', (req, res) => {
-  res.sendFile(path.join(publicDir, 'admin', 'dashboard.html'));
 });
 
 // ========================

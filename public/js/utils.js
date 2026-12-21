@@ -29,7 +29,10 @@ const Utils = {
     if (!content) return '';
     const parsed = window.marked ? window.marked.parse(content) : content;
     return window.DOMPurify
-      ? window.DOMPurify.sanitize(parsed, { ALLOW_UNKNOWN_PROTOCOLS: true })
+      ? window.DOMPurify.sanitize(parsed, {
+        ADD_TAGS: ['iframe', 'semantics', 'annotation', 'mrow', 'mi', 'mo', 'mn', 'msup', 'msub', 'mfrac', 'msqrt', 'math'],
+        ADD_ATTR: ['allow', 'allowfullscreen', 'frameborder', 'scrolling', 'style', 'encoding', 'xmlns']
+      })
       : parsed;
   },
 

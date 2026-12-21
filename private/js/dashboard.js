@@ -15,11 +15,37 @@ document.addEventListener('DOMContentLoaded', async () => {
         modules: {
             toolbar: {
                 container: [
-                    [{ header: [1, 2, 3, false] }],
+                    // Jenis Font & Ukuran Teks
+                    [{ font: [] }],
+                    [{ size: ['small', false, 'large', 'huge'] }], // atau [{ header: [1, 2, 3, 4, 5, 6, false] }]
+                    [{ header: [1, 2, 3, 4, 5, 6, false] }],
+
+                    // Gaya Teks Dasar
                     ['bold', 'italic', 'underline', 'strike'],
-                    [{ list: 'ordered' }, { list: 'bullet' }],
+
+                    // Warna Teks & Latar Belakang (Highlight)
+                    [{ color: [] }, { background: [] }],
+
+                    // Pangkat Atas & Bawah (x², H₂O)
+                    [{ script: 'sub' }, { script: 'super' }],
+
+                    // Kutipan & Blok Kode
                     ['blockquote', 'code-block'],
-                    ['link', 'image'],
+
+                    // Daftar & Checklist (Khusus Quill v2)
+                    [{ list: 'ordered' }, { list: 'bullet' }, { list: 'check' }],
+
+                    // Indentasi & Arah Teks
+                    [{ indent: '-1' }, { indent: '+1' }],
+                    [{ direction: 'rtl' }],
+
+                    // Perataan Teks (Kiri, Tengah, Kanan, Rata Kanan-Kiri)
+                    [{ align: [] }],
+
+                    // Media & Rumus Matematika (Formula butuh library KaTeX)
+                    ['link', 'image', 'video', 'formula'],
+
+                    // Hapus Semua Format
                     ['clean']
                 ],
                 handlers: {

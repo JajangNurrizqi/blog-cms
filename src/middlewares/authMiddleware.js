@@ -1,7 +1,10 @@
 const crypto = require('crypto');
 const AppError = require('../utils/AppError');
 
-const SECRET = process.env.JWT_SECRET || 'rahasia-blog-super-aman-ganti-di-env';
+const SECRET = process.env.JWT_SECRET;
+if (!SECRET) {
+  throw new Error('FATAL: JWT_SECRET belum diatur di file .env!');
+}
 const TOKEN_TTL_MS = 8 * 60 * 60 * 1000; // Token berlaku 8 jam
 
 // 1. Membuat token bertanda tangan dengan masa kedaluwarsa (exp)
@@ -50,7 +53,13 @@ const protect = (req, res, next) => {
     return next(new AppError('Sesi tidak valid atau telah dimodifikasi.', 401));
   }
 
-  const payload = JSON.parse(Buffer.from(data, 'base64url').toString('utf8'));
+  let payload;
+  try {
+    payload = JSON.parse(Buffer.from(data, 'base64url').toString('utf8'));
+  } catch (err) {
+    return next(new AppError('Data sesi rusak atau tidak valid.', 401));
+  }
+
   if (!payload.exp || Date.now() > payload.exp) {
     return next(new AppError('Sesi Anda telah berakhir. Silakan login kembali.', 401));
   }
