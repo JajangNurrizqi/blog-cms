@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const mongoose = require('mongoose');
-const { User, Category, Post, Comment, hashPassword, verifyPassword } = require('../config/db');
+const { User, Category, Post, Comment, Setting, hashPassword, verifyPassword } = require('../config/db');
 const AppError = require('../utils/AppError');
 const { generateToken } = require('../middlewares/authMiddleware');
 
@@ -378,6 +378,49 @@ class BlogService {
         if (!deleted) throw new AppError('Komentar tidak ditemukan.', 404);
         await Comment.deleteMany({ parent_id: id });
         return true;
+    }
+
+    // ========================
+    // 6. PENGATURAN TEMA
+    // ========================
+    async getSettings() {
+        const rows = await Setting.find({}, 'key value').lean();
+        const settings = {};
+        for (const row of rows) {
+            settings[row.key] = row.value;
+        }
+        return settings;
+    }
+
+    async updateSettings(data) {
+        const allowedKeys = [
+            'blog_title',
+            'blog_description',
+            'theme_mode',
+            'primary_color',
+            'bg_color',
+            'font_family',
+            'custom_css'
+        ];
+
+        const ops = [];
+        for (const key of allowedKeys) {
+            if (data[key] !== undefined) {
+                ops.push({
+                    updateOne: {
+                        filter: { key },
+                        update: { $set: { value: String(data[key]).trim() } },
+                        upsert: true
+                    }
+                });
+            }
+        }
+
+        if (ops.length > 0) {
+            await Setting.bulkWrite(ops);
+        }
+
+        return this.getSettings();
     }
 }
 

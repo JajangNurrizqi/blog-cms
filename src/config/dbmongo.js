@@ -60,6 +60,14 @@ const Category = mongoose.model('Category', categorySchema);
 const Post = mongoose.model('Post', postSchema);
 const Comment = mongoose.model('Comment', commentSchema);
 
+// 5. Schema Setting (Pengaturan Tema & Custom CSS)
+const settingSchema = new mongoose.Schema({
+    key: { type: String, required: true, unique: true, trim: true },
+    value: { type: String, default: '' }
+});
+
+const Setting = mongoose.model('Setting', settingSchema);
+
 async function initDB() {
     try {
         const uri = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/blog_cms';
@@ -85,6 +93,28 @@ async function initDB() {
             ]);
         }
 
+        // Seed pengaturan tema default
+        const defaultSettings = [
+            { key: 'blog_title', value: 'Blog Saya' },
+            { key: 'blog_description', value: 'Catatan, tutorial, dan pemikiran terbaru.' },
+            { key: 'theme_mode', value: 'dark' },
+            { key: 'primary_color', value: '#2563eb' },
+            { key: 'bg_color', value: '#0a0a0a' },
+            { key: 'font_family', value: "'Geist', system-ui, sans-serif" },
+            { key: 'custom_css', value: '' }
+        ];
+
+        await Setting.bulkWrite(
+            defaultSettings.map((item) => ({
+                updateOne: {
+                    filter: { key: item.key },
+                    update: { $setOnInsert: item },
+                    upsert: true
+                }
+            }))
+        );
+
+
         console.log('Database MongoDB siap digunakan.');
     } catch (error) {
         console.error('Gagal terhubung ke MongoDB:', error);
@@ -92,4 +122,4 @@ async function initDB() {
     }
 }
 
-module.exports = { User, Category, Post, Comment, initDB, hashPassword, verifyPassword };
+module.exports = { User, Category, Post, Comment, Setting, initDB, hashPassword, verifyPassword };

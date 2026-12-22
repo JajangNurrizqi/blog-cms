@@ -40,6 +40,13 @@ const Category = mongoose.model('Category', categorySchema);
 const Post = mongoose.model('Post', postSchema);
 const Comment = mongoose.model('Comment', commentSchema);
 
+// migrasi settings
+const settingSchema = new mongoose.Schema({
+    key: { type: String, required: true, unique: true },
+    value: { type: String, default: '' }
+});
+const Setting = mongoose.model('Setting', settingSchema);
+
 async function runMigration() {
     const pgPath = process.env.DB_PATH || path.join(process.cwd(), 'pgdata');
     const mongoUri = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/blog_cms';
@@ -162,6 +169,19 @@ async function runMigration() {
             });
         }
         console.log(`✔ Comments & Replies termigrasi: ${pgComments.length}`);
+
+        // --- MIGRASI SETTINGS ---
+        try {
+            const pgSettings = (await pg.query('SELECT key, value FROM settings')).rows;
+            for (const s of pgSettings) {
+                await Setting.updateOne(
+                    { key: s.key },
+                    { $set: { value: s.value } },
+                    { upsert: true }
+                );
+            }
+            console.log(`✔ Settings termigrasi: ${pgSettings.length}`);
+        } catch { }
 
         console.log('\n🎉 Migrasi dari PGlite ke MongoDB selesai dengan sukses!');
     } catch (err) {
