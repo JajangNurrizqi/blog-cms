@@ -83,6 +83,21 @@ async function initDB() {
         PRIMARY KEY (post_id, category_id)
       );
 
+      CREATE TABLE IF NOT EXISTS settings (
+        key VARCHAR(50) PRIMARY KEY,
+        value TEXT NOT NULL
+      );
+
+      INSERT INTO settings (key, value) VALUES
+        ('blog_title', 'Blog Saya'),
+        ('blog_description', 'Catatan, tutorial, dan pemikiran terbaru.'),
+        ('theme_mode', 'dark'),
+        ('primary_color', '#2563eb'),
+        ('bg_color', '#0a0a0a'),
+        ('font_family', '''Geist'', system-ui, sans-serif'),
+        ('custom_css', '')
+      ON CONFLICT (key) DO NOTHING;
+
       -- Migrasi otomatis data category_id lama ke tabel post_categories (jika ada)
       INSERT INTO post_categories (post_id, category_id)
       SELECT id, category_id FROM posts WHERE category_id IS NOT NULL

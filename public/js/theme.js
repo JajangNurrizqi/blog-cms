@@ -1,88 +1,66 @@
-const ThemeLoader = {
-  async apply() {
-    const cached = localStorage.getItem('blog_theme_settings');
-    if (cached) {
-      try { this.renderStyles(JSON.parse(cached)); } catch {}
-    }
+async function applyCustomTheme() {
+  try {
+    const res = await fetch('/api/settings');
+    const json = await res.json();
+    if (json.status !== 'success' || !json.data) return;
 
-    try {
-      const res = await fetch('/api/settings?t=' + Date.now());
-      const json = await res.json();
-      if (json.status === 'success' && json.data) {
-        localStorage.setItem('blog_theme_settings', JSON.stringify(json.data));
-        this.renderStyles(json.data);
-      }
-    } catch (err) {
-      console.error('Gagal memuat tema:', err);
-    }
-  },
-
-  renderStyles(s) {
-    if (!s) return;
+    let customStyleEl = document.getElementById('user-custom-css');
+    const s = json.data;
     const root = document.documentElement;
 
-    let activeTheme = s.theme_mode || 'light';
-    if (activeTheme === 'auto') {
-      activeTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    // 1. Terapkan Mode Gelap / Terang Bootstrap v6
+    if (s.theme_mode === 'light' || s.theme_mode === 'dark') {
+      root.setAttribute('data-bs-theme', s.theme_mode);
     }
-    root.setAttribute('data-bs-theme', activeTheme);
 
+    // 2. Terapkan Warna & Font ke variabel Bootstrap v6
     if (s.primary_color) {
-      root.style.setProperty('--bs-primary', s.primary_color);
+      root.style.setProperty('--bs-primary-base', s.primary_color);
+      root.style.setProperty('--bs-primary-bg', s.primary_color);
+      root.style.setProperty('--bs-primary-fg', s.primary_color);
       root.style.setProperty('--bs-link-color', s.primary_color);
-      root.style.setProperty('--bs-link-hover-color', s.primary_color);
+    }
 
-      let btnStyle = document.getElementById('dynamic-primary-btn');
-      if (!btnStyle) {
-        btnStyle = document.createElement('style');
-        btnStyle.id = 'dynamic-primary-btn';
-        document.head.appendChild(btnStyle);
-      }
-      btnStyle.textContent = `
-        .btn-primary {
-          --bs-btn-bg: ${s.primary_color};
-          --bs-btn-border-color: ${s.primary_color};
-          --bs-btn-hover-bg: ${s.primary_color};
-          --bs-btn-hover-border-color: ${s.primary_color};
-          --bs-btn-active-bg: ${s.primary_color};
-          --bs-btn-active-border-color: ${s.primary_color};
-        }
-        .text-primary { color: ${s.primary_color} !important; }
-        .bg-primary { background-color: ${s.primary_color} !important; }
-        .border-primary { border-color: ${s.primary_color} !important; }
-      `;
+    if (s.bg_color) {
+      root.style.setProperty('--bs-bg-body', s.bg_color);
     }
 
     if (s.font_family) {
       root.style.setProperty('--bs-body-font-family', s.font_family);
     }
 
-    const updateTexts = () => {
-      if (s.site_title) {
-        document.querySelectorAll('.site-title-brand').forEach(el => el.textContent = s.site_title);
-        if (document.title.includes('Blog Saya')) {
-          document.title = document.title.replace('Blog Saya', s.site_title);
-        }
+    // 3. Perbarui Judul & Deskripsi Blog
+    if (s.blog_title) {
+      if (document.title.includes(' - ')) {
+        const prefix = document.title.split(' - ')[0];
+        document.title = `${prefix} - ${s.blog_title}`;
+      } else {
+        document.title = s.blog_title;
       }
-      if (s.site_tagline) {
-        document.querySelectorAll('.site-tagline-brand').forEach(el => el.textContent = s.site_tagline);
-      }
-    };
 
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', updateTexts);
-    } else {
-      updateTexts();
+      document.querySelectorAll('.navbar-brand').forEach((el) => {
+        el.textContent = s.blog_title;
+      });
     }
 
-    let customStyleTag = document.getElementById('custom-admin-css');
-    if (!customStyleTag) {
-      customStyleTag = document.createElement('style');
-      customStyleTag.id = 'custom-admin-css';
-      document.head.appendChild(customStyleTag);
+    if (s.blog_description) {
+      const headerDesc = document.querySelector('main header p.text-secondary');
+      if (headerDesc) {
+        headerDesc.textContent = s.blog_description;
+      }
     }
-    customStyleTag.textContent = s.custom_css || '';
+
+    // apply custom css
+    if (!customStyleEl) {
+      customStyleEl = document.createElement('style');
+      customStyleEl.id = 'user-custom-css';
+      document.head.appendChild(customStyleEl);
+    }
+    customStyleEl.textContent = s.custom_css || '';
+
+  } catch (err) {
+    console.error('Gagal memuat tema kustom:', err);
   }
-};
+}
 
-ThemeLoader.apply();
+document.addEventListener('DOMContentLoaded', applyCustomTheme);

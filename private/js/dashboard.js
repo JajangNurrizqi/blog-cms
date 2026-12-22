@@ -1,6 +1,15 @@
 let quill;
 let hasManualThumbnail = false;
 const pendingEditorImages = new Map();
+const DEFAULT_THEME = {
+    blog_title: 'Blog Saya',
+    blog_description: 'Catatan, tutorial, dan pemikiran terbaru.',
+    theme_mode: 'dark',
+    primary_color: '#2563eb',
+    bg_color: '#0a0a0a',
+    font_family: "'Geist', system-ui, sans-serif",
+    custom_css: ''
+};
 
 document.addEventListener('DOMContentLoaded', async () => {
     const isAuthenticated = await API.requireAuth();
@@ -126,6 +135,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     initCategoryForm();
     loadAdminPosts();
     loadAdminComments();
+    loadThemeSettings();
     UserManager.loadUsers();
     UserManager.initForm();
 
@@ -658,3 +668,116 @@ async function deleteComment(id) {
     }
 }
 
+function applyDashboardTheme(s) {
+    if (!s) return;
+    const root = document.documentElement;
+
+    if (s.theme_mode === 'light' || s.theme_mode === 'dark') {
+        root.setAttribute('data-bs-theme', s.theme_mode);
+    }
+
+    if (s.primary_color) {
+        root.style.setProperty('--bs-primary-base', s.primary_color);
+        root.style.setProperty('--bs-primary-bg', s.primary_color);
+        root.style.setProperty('--bs-primary-fg', s.primary_color);
+        root.style.setProperty('--bs-link-color', s.primary_color);
+    }
+
+    if (s.bg_color) {
+        root.style.setProperty('--bs-bg-body', s.bg_color);
+    }
+
+    if (s.font_family) {
+        root.style.setProperty('--bs-body-font-family', s.font_family);
+    }
+
+    if (s.blog_title) {
+        document.title = `Dashboard Admin - ${s.blog_title}`;
+        document.querySelectorAll('.navbar-brand').forEach((el) => {
+            el.textContent = `Admin Panel - ${s.blog_title}`;
+        });
+    }
+    // Terapkan Custom CSS secara instan
+    // let customStyleEl = document.getElementById('user-custom-css');
+    // if (!customStyleEl) {
+    //     customStyleEl = document.createElement('style');
+    //     customStyleEl.id = 'user-custom-css';
+    //     document.head.appendChild(customStyleEl);
+    // }
+    // customStyleEl.textContent = s.custom_css || '';
+}
+
+async function loadThemeSettings() {
+    const form = document.getElementById('theme-settings-form');
+    if (!form) return;
+
+    try {
+        const res = await API.get('/settings');
+        const s = { ...DEFAULT_THEME, ...(res.data || {}) };
+
+        document.getElementById('set-blog-title').value = s.blog_title;
+        document.getElementById('set-blog-desc').value = s.blog_description;
+        if (document.getElementById('set-theme-mode')) {
+            document.getElementById('set-theme-mode').value = s.theme_mode;
+        }
+        document.getElementById('set-primary-color').value = s.primary_color;
+        document.getElementById('set-bg-color').value = s.bg_color;
+        document.getElementById('set-font-family').value = s.font_family;
+        if (document.getElementById('set-custom-css')) {
+            document.getElementById('set-custom-css').value = s.custom_css || '';
+        }
+        applyDashboardTheme(s);
+        localStorage.setItem('blog_theme_settings', JSON.stringify(s));
+    } catch (err) {
+        Utils.showToast(err.message, 'danger');
+    }
+}
+
+// Otomatis sesuaikan rekomendasi warna latar saat admin mengganti Dark/Light mode
+document.getElementById('set-theme-mode')?.addEventListener('change', (e) => {
+    const bgInput = document.getElementById('set-bg-color');
+    if (!bgInput) return;
+    bgInput.value = e.target.value === 'light' ? '#ffffff' : '#0a0a0a';
+});
+
+// Simpan Perubahan Tema & Terapkan Langsung ke Dashboard
+document.getElementById('theme-settings-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btnSubmit = e.target.querySelector('button[type="submit"]');
+    if (btnSubmit) btnSubmit.disabled = true;
+
+    try {
+        const payload = {
+            blog_title: document.getElementById('set-blog-title').value,
+            blog_description: document.getElementById('set-blog-desc').value,
+            theme_mode: document.getElementById('set-theme-mode')?.value || 'dark',
+            primary_color: document.getElementById('set-primary-color').value,
+            bg_color: document.getElementById('set-bg-color').value,
+            custom_css: document.getElementById('set-custom-css')?.value || '',
+            font_family: document.getElementById('set-font-family').value
+        };
+
+        await API.put('/admin/settings', payload);
+        applyDashboardTheme(payload);
+        localStorage.setItem('blog_theme_settings', JSON.stringify(payload));
+        Utils.showToast('Pengaturan tema berhasil disimpan!', 'success');
+    } catch (err) {
+        Utils.showToast(err.message, 'danger');
+    } finally {
+        if (btnSubmit) btnSubmit.disabled = false;
+    }
+});
+
+// Reset ke Tema Default & Terapkan Langsung
+document.getElementById('btn-reset-theme')?.addEventListener('click', async () => {
+    const ok = await Utils.confirmAction('Kembalikan seluruh pengaturan tampilan ke bawaan awal?');
+    if (!ok) return;
+
+    try {
+        await API.put('/admin/settings', DEFAULT_THEME);
+        await loadThemeSettings();
+        Utils.showToast('Tema berhasil dikembalikan ke default!', 'success');
+    } catch (err) {
+        Utils.showToast(err.message, 'danger');
+    }
+});

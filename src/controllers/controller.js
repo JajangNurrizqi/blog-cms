@@ -165,3 +165,16 @@ exports.deleteComment = catchAsync(async (req, res) => {
   await blogService.deleteComment(req.params.id);
   res.status(200).json({ status: 'success', message: 'Komentar berhasil dihapus.' });
 });
+
+// ========================
+// PENGATURAN TEMA
+// ========================
+exports.getSettings = catchAsync(async (req, res) => {
+  const settings = await blogService.getSettings();
+  res.status(200).json({ status: 'success', data: settings });
+});
+
+exports.updateSettings = catchAsync(async (req, res) => {
+  const settings = await blogService.updateSettings(req.body);
+  res.status(200).json({ status: 'success', data: settings });
+});

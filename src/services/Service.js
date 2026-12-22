@@ -474,6 +474,31 @@ class BlogService {
         if (result.rows.length === 0) throw new AppError('Komentar tidak ditemukan.', 404);
         return true;
     }
+
+    // ========================
+    // 6. PENGATURAN TEMA
+    // ========================
+    async getSettings() {
+        const result = await db.query('SELECT key, value FROM settings');
+        const settings = {};
+        for (const row of result.rows) {
+            settings[row.key] = row.value;
+        }
+        return settings;
+    }
+
+    async updateSettings(data) {
+        const allowedKeys = ['blog_title', 'blog_description', 'theme_mode', 'primary_color', 'bg_color', 'font_family', 'custom_css'];
+        for (const key of allowedKeys) {
+            if (data[key] !== undefined) {
+                await db.query(
+                    'INSERT INTO settings (key, value) VALUES ($1, $2) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value',
+                    [key, String(data[key]).trim()]
+                );
+            }
+        }
+        return this.getSettings();
+    }
 }
 
 module.exports = new BlogService();

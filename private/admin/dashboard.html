@@ -14,9 +14,12 @@
         integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
     <link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet" />
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css" integrity="sha384-WwGtaC6ywCHxA5cstpj/3+xIZvTez8dq2IcBQaXRkenHZ7FVVq1ZROtURwfbtTlG" crossorigin="anonymous">
-    <script src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js" integrity="sha256-+hQEmLjPyDAsvl58sb28H5Urw4s/oljt4J5z7b+adLw=" crossorigin="anonymous"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/contrib/auto-render.min.js" integrity="sha384-bjyGPfbij8/NDKJhSGZNP/khQVgtHUE5exjm4Ydllo42FwIgYsdLO2lXGmRBf5Mz" crossorigin="anonymous"
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css"
+        integrity="sha384-WwGtaC6ywCHxA5cstpj/3+xIZvTez8dq2IcBQaXRkenHZ7FVVq1ZROtURwfbtTlG" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js"
+        integrity="sha256-+hQEmLjPyDAsvl58sb28H5Urw4s/oljt4J5z7b+adLw=" crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/contrib/auto-render.min.js"
+        integrity="sha384-bjyGPfbij8/NDKJhSGZNP/khQVgtHUE5exjm4Ydllo42FwIgYsdLO2lXGmRBf5Mz" crossorigin="anonymous"
         onload="renderMathInElement(document.body);"></script>
     <link rel="stylesheet" href="/css/mobile.css">
 </head>
@@ -26,7 +29,7 @@
     <!-- Navbar Admin -->
     <nav class="navbar navbar-expand-lg navbar-dark bg-body sticky-top">
         <div class="container">
-            <a class="navbar-brand fw-bold" href="/admin/dashboard">Admin Panel</a>
+            <a class="navbar-brand fw-bold" href="/admin/dashboard">Admin Panel - Blog Saya</a>
             <div class="d-flex align-items-center gap-2">
                 <a href="/" target="_blank" class="btn btn-outline-light btn-sm">Lihat Blog ↗</a>
                 <button id="btn-logout" class="btn btn-danger btn-sm">Keluar</button>
@@ -60,6 +63,10 @@
                     role="tab">
                     Akun Admin
                 </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="theme-tab" data-bs-toggle="tab" data-bs-target="#tab-theme" type="button"
+                    role="tab">Tampilan & Tema</button>
             </li>
         </ul>
 
@@ -294,6 +301,66 @@
                     </div>
                 </div>
             </div>
+
+            <!-- TAB 5: TAMPILAN & TEMA -->
+            <div class="tab-pane fade" id="tab-theme" role="tabpanel">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title fw-bold mb-3">Kustomisasi Tema Blog</h5>
+                        <form id="theme-settings-form">
+                            <div class="mb-3">
+                                <label class="form-label" for="set-blog-title">Judul Blog</label>
+                                <input type="text" class="form-control" id="set-blog-title" name="blog_title" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="set-blog-desc">Deskripsi Singkat</label>
+                                <input type="text" class="form-control" id="set-blog-desc" name="blog_description">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="set-theme-mode">Mode Tampilan</label>
+                                <select id="set-theme-mode" name="theme_mode" class="form-control">
+                                    <option value="dark">Gelap (Dark Mode)</option>
+                                    <option value="light">Terang (Light Mode)</option>
+                                </select>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-6">
+                                    <label class="form-label" for="set-primary-color">Warna Utama (Aksen)</label>
+                                    <input type="color" class="form-control form-control-color w-100"
+                                        id="set-primary-color" name="primary_color" value="#2563eb">
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label" for="set-bg-color">Warna Latar Belakang</label>
+                                    <input type="color" class="form-control form-control-color w-100" id="set-bg-color"
+                                        name="bg_color" value="#0a0a0a">
+                                </div>
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label" for="set-font-family">Jenis Font</label>
+                                <select id="set-font-family" name="font_family" class="form-control">
+                                    <option value="'Geist', system-ui, sans-serif">Geist Sans (Default)</option>
+                                    <option value="system-ui, -apple-system, sans-serif">System Sans</option>
+                                    <option value="Georgia, 'Times New Roman', serif">Klasik Serif</option>
+                                    <option value="'Geist Mono', monospace">Geist Mono (Coding)</option>
+                                </select>
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label" for="set-custom-css">Custom CSS (Opsional)</label>
+                                <textarea id="set-custom-css" name="custom_css"
+                                    class="form-control font-monospace small" rows="6"
+                                    placeholder="/* Contoh: */&#10;.navbar { border-bottom: 2px solid var(--bs-primary-base); }&#10;.card { border-radius: 1rem; }"></textarea>
+                                <div class="form-text">Kode CSS di sini akan langsung diterapkan ke seluruh halaman
+                                    blog.</div>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-primary">Simpan Perubahan Tema</button>
+                                <button type="button" id="btn-reset-theme" class="btn btn-outline-secondary">Reset ke
+                                    Default</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
         </div>
     </main>
 
@@ -306,6 +373,7 @@
     <script src="/js/utils.js"></script>
     <script src="/js/api.js"></script>
     <script src="/js/users.js"></script>
+    <script src="/js/theme.js"></script>
     <script src="/js/dashboard.js"></script>
 </body>
 

@@ -14,6 +14,7 @@ router.get('/categories', controller.getCategories);
 router.get('/posts', controller.getPublicPosts);
 router.get('/posts/:slug', controller.getPostBySlug);
 router.post('/posts/:postId/comments', controller.addComment);
+router.get('/settings', controller.getSettings);
 
 // ========================
 // 2. RUTE ADMIN / DASHBOARD (Wajib Login)
@@ -21,6 +22,7 @@ router.post('/posts/:postId/comments', controller.addComment);
 router.use('/admin', protect);
 
 router.get('/admin/me', controller.getMe);
+router.put('/admin/settings', controller.updateSettings);
 
 // Upload Gambar Editor WYSIWYG
 router.post('/admin/upload-image', uploadThumbnail, controller.uploadEditorImage);

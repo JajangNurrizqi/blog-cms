@@ -217,14 +217,22 @@ async function loadSinglePost() {
         const post = res.data;
         activePostId = post.id;
 
-        document.title = `${post.title} - Blog Saya`;
+        // Ambil nama blog dinamis dari cache tema atau judul halaman saat ini
+        let blogTitle = 'Blog Saya';
+        try {
+            const cached = JSON.parse(localStorage.getItem('blog_theme_settings') || 'null');
+            if (cached?.blog_title) blogTitle = cached.blog_title;
+            else if (document.title.includes(' - ')) blogTitle = document.title.split(' - ').pop();
+        } catch {}
+
+        document.title = `${post.title} - ${blogTitle}`;
 
         const tagsList = post.tags
             ? post.tags.split(',').map(t => t.trim()).filter(Boolean)
             : [];
 
         const catBadges = (post.categories || [])
-            .map(c => `<a href="/category/${encodeURIComponent(c.slug)}" class="badge bg-dark text-decoration-none me-1">${Utils.escapeHTML(c.name)}</a>`)
+            .map(c => `<a href="/category/${encodeURIComponent(c.slug)}" class="badge bg-dark-subtle text-dark border text-decoration-none me-1">${Utils.escapeHTML(c.name)}</a>`)
             .join('');
 
         postDetail.innerHTML = `
@@ -241,11 +249,15 @@ async function loadSinglePost() {
         ${tagsList.length > 0 ? `
           <div class="mt-4 pt-3 border-top d-flex flex-wrap gap-2">
             <span class="small text-secondary fw-semibold">Tags:</span>
-            ${tagsList.map(t => `<a href="/tag/${encodeURIComponent(t)}" class="badge bg-body text-dark border text-decoration-none">#${Utils.escapeHTML(t)}</a>`).join('')}
+            ${tagsList.map(t => `<a href="/tag/${encodeURIComponent(t)}" class="badge bg-body fg-body border text-decoration-none">#${Utils.escapeHTML(t)}</a>`).join('')}
           </div>
         ` : ''}
       </div>
     `;
+
+        if (window.Prism) {
+            window.Prism.highlightAll();
+        }
 
         commentsSection.classList.remove('d-none');
         renderComments(post.comments || []);
