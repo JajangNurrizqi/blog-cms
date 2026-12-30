@@ -24,25 +24,32 @@ Aplikasi blog dan sistem manajemen konten (CMS) ringan berbasis **Node.js (Expre
 
 ```text
 blog/
-├── private/                   # Aset & halaman khusus admin (dilindungi middleware protect)
-│   ├── admin/
-│   │   └── dashboard.html     # Panel admin (Artikel, Kategori, Komentar, Akun)
+├── private/                   # Aset & halaman khusus admin (dilindungi middleware protect/protectPage)
+│   ├── views/                 # Template EJS khusus area admin terproteksi
+│   │   ├── partials/
+│   │   │   ├── admin-header.ejs # <head> tema dinamis, Quill CSS, & Navbar Admin
+│   │   │   └── admin-footer.ejs # Sticky footer admin & skrip terlindungi
+│   │   └── dashboard.ejs      # Pindahan dari private/admin/dashboard.html
 │   └── js/
 │       ├── dashboard.js       # Logika editor Quill, kategori, & moderasi
 │       └── users.js           # Manajemen akun admin
-├── public/                    # Aset & halaman statis publik
-│   ├── admin/
-│   │   └── login.html         # Halaman login admin
+├── public/                    # Khusus aset statis publik (file .html lama dihapus)
 │   ├── css/
 │   │   └── mobile.css         # Gaya responsif & penyesuaian gambar artikel
 │   ├── js/
 │   │   ├── api.js             # Wrapper Fetch API dengan kredensial cookie
-│   │   ├── blog.js            # Logika beranda, detail artikel, & komentar/reply
+│   │   ├── blog.js            # Logika beranda, filter, & komentar/reply
 │   │   └── utils.js           # Sanitasi, format tanggal/waktu, Toast, & Dialog
-│   ├── uploads/               # Direktori penyimpanan gambar unggahan
-│   ├── 404.html               # Halaman Not Found
-│   ├── index.html             # Halaman utama blog
-│   └── post.html              # Halaman baca artikel
+│   └── uploads/               # Direktori penyimpanan gambar unggahan
+├── views/                     # Template EJS halaman publik & login mandiri
+│   ├── partials/              # Komponen reusable halaman publik
+│   │   ├── head.ejs           # Tag <head>, SEO/OG, & variabel tema dinamis
+│   │   ├── header.ejs         # Navbar dinamis (berubah sesuai pageType)
+│   │   └── footer.ejs         # Sticky footer publik & skrip JS global
+│   ├── index.ejs              # Halaman utama blog (pindahan dari public/index.html)
+│   ├── post.ejs               # Halaman baca artikel Hybrid SSR (pindahan dari public/post.html)
+│   ├── login.ejs              # Halaman login admin mandiri bertema dinamis (pindahan dari public/admin/login.html)
+│   └── 404.ejs                # Halaman Not Found (pindahan dari public/404.html)
 ├── src/
 │   ├── config/
 │   │   ├── db.js              # Koneksi PGlite, migrasi tabel, & helper scrypt
@@ -61,7 +68,7 @@ blog/
 │   ├── utils/
 │   │   ├── AppError.js        # Custom error class operasional
 │   │   └── catchAsync.js      # Wrapper async error handler
-│   └── server.js              # Entry point server Express, proteksi aset, & Clean URLs
+│   └── server.js              # Entry point Express, EJS engine, SSR metadata/tema, & Clean URLs
 ├── .env                       # Variabel lingkungan (rahasia, diabaikan Git)
 ├── .gitignore                 # Daftar file/folder yang diabaikan Git
 ├── env.example                # Contoh template konfigurasi .env
