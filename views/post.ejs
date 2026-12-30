@@ -1,0 +1,111 @@
+<%- include('partials/head') %>
+    <%- include('partials/header') %>
+
+        <main class="container py-5 flex-grow-1">
+            <div class="row justify-content-center">
+                <div class="col-12 lg:col-8">
+                    <% if (post) { %>
+                        <!-- Artikel dirender langsung oleh Server (SSR) untuk SEO & Kecepatan -->
+                        <article id="post-detail" data-ssr="true" data-post-id="<%= post.id %>"
+                            class="card shadow-sm overflow-hidden mb-5">
+                            <% if (post.thumbnail) { %>
+                                <img src="<%= post.thumbnail %>" class="w-100" style="height: 260px; object-fit: cover;"
+                                    alt="<%= post.title %>">
+                                <% } %>
+
+                                    <div class="p-4 md:p-5">
+                                        <header class="mb-4 border-bottom pb-3">
+                                            <% if (Array.isArray(post.categories) && post.categories.length> 0) { %>
+                                                <div class="mb-2">
+                                                    <% post.categories.forEach(c=> { %>
+                                                        <a href="/category/<%= encodeURIComponent(c.slug) %>"
+                                                            class="badge bg-dark-subtle text-dark border text-decoration-none me-1">
+                                                            <%= c.name %>
+                                                        </a>
+                                                        <% }) %>
+                                                </div>
+                                                <% } %>
+
+                                                    <h1 class="fw-bold mb-2">
+                                                        <%= post.title %>
+                                                    </h1>
+
+                                                    <div class="text-secondary small">
+                                                        Oleh <strong>
+                                                            <%= post.author || 'Admin' %>
+                                                        </strong> •
+                                                        <%= new Date(post.created_at).toLocaleDateString('id-ID', {
+                                                            day: 'numeric' , month: 'long' , year: 'numeric' }) %>
+                                                    </div>
+                                        </header>
+
+                                        <!-- Raw konten disimpan untuk diproses Markdown/Prism oleh blog.js, sekaligus langsung terbaca Googlebot -->
+                                        <div id="post-raw-content" class="ql-editor p-0 markdown-body lh-lg"><%-
+                                                post.content %></div>
+
+                                        <% if (post.tags) { %>
+                                            <div class="mt-4 pt-3 border-top d-flex flex-wrap gap-2">
+                                                <span class="small text-secondary fw-semibold">Tags:</span>
+                                                <% post.tags.split(',').map(t=> t.trim()).filter(Boolean).forEach(t => {
+                                                    %>
+                                                    <a href="/tag/<%= encodeURIComponent(t) %>"
+                                                        class="badge bg-body fg-body border text-decoration-none">#<%= t
+                                                            %></a>
+                                                    <% }) %>
+                                            </div>
+                                            <% } %>
+                                    </div>
+                        </article>
+                        <% } else { %>
+                            <article id="post-detail" class="card shadow-sm overflow-hidden mb-5"></article>
+                            <% } %>
+
+                                <!-- Bagian Komentar (ID disesuaikan 100% dengan blog.js) -->
+                                <section id="comments-section" class="d-none">
+                                    <h3 class="h5 fw-bold mb-4">Komentar (<span id="comment-count">0</span>)</h3>
+
+                                    <!-- Form Komentar & Balasan -->
+                                    <div id="comment-form-card" class="card shadow-sm mb-4">
+                                        <div class="card-body p-4">
+                                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                                <h4 id="comment-form-title" class="h6 fw-bold mb-0">Tinggalkan Komentar
+                                                </h4>
+                                                <button type="button" id="btn-cancel-reply"
+                                                    class="btn btn-sm btn-outline-secondary d-none">Batal Balas</button>
+                                            </div>
+
+                                            <form id="comment-form">
+                                                <input type="hidden" id="reply-parent-id" value="">
+                                                <div class="row g-3 mb-3">
+                                                    <div class="col-12 md:col-6">
+                                                        <input type="text" id="authorName" class="form-control"
+                                                            placeholder="Nama Anda" required>
+                                                    </div>
+                                                    <div class="col-12 md:col-6">
+                                                        <input type="email" id="authorEmail" class="form-control"
+                                                            placeholder="Email (tidak dipublikasikan)" required>
+                                                    </div>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <textarea id="commentContent" class="form-control" rows="3"
+                                                        placeholder="Tulis komentar Anda..." required></textarea>
+                                                </div>
+                                                <button type="submit" id="btn-submit-comment"
+                                                    class="btn btn-primary btn-sm">Kirim Komentar</button>
+                                            </form>
+                                        </div>
+                                    </div>
+
+                                    <!-- Daftar Komentar -->
+                                    <div id="comments-list" class="vstack gap-3"></div>
+                                </section>
+                </div>
+            </div>
+        </main>
+
+        <!-- Library Render Markdown & Sanitasi XSS -->
+        <script src="https://cdn.jsdelivr.net/npm/markdown-it@15.2.0/dist/browser/markdown-it.umd.min.js"
+            integrity="sha256-TiJhjxOk5e0DIzx0TMf0+/Ofs3kEr3r+0YKM9DKePLw=" crossorigin="anonymous"></script>
+        <script src="https://cdn.jsdelivr.net/npm/xss@1.0.17/dist/xss.min.js"></script>
+
+        <%- include('partials/footer') %>

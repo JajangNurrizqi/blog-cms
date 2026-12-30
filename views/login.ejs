@@ -1,10 +1,14 @@
 <!DOCTYPE html>
-<html lang="id" data-bs-theme="light">
+<html lang="id" data-bs-theme="<%= theme.mode %>">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login Admin - Blog Saya</title>
+    <meta name="robots" content="noindex, nofollow">
+    <title>Login Admin - <%= blogTitle %>
+    </title>
+
+    <!-- Bootstrap 6 & CSS -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
@@ -13,36 +17,55 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet"
         integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
     <link rel="stylesheet" href="/css/mobile.css">
+
+    <!-- Sinkronisasi Tema Otomatis dari Settings -->
+    <script>
+        try { localStorage.setItem('blog_theme_settings', <% - JSON.stringify(JSON.stringify(settings)) %>); } catch (e) { }
+    </script>
+    <style id="custom-theme-vars">
+        :root {
+            --bs-primary-base: <%=theme.primaryColor %>;
+            --bs-primary-bg: <%=theme.primaryColor %>;
+            --bs-primary-fg: <%=theme.primaryColor %>;
+            --bs-link-color: <%=theme.primaryColor %>;
+            --bs-bg-body: <%=theme.bgColor %>;
+            --bs-body-font-family: <%- theme.fontFamily %>;
+        }
+    </style>
+    <style id="user-custom-css">
+        <%- theme.customCss %>
+    </style>
 </head>
 
-<body class="d-flex align-items-center min-vh-100">
+<body class="d-flex align-items-center justify-content-center min-vh-100 py-4">
 
-    <div class="container" style="max-width: 400px;">
+    <main class="container" style="max-width: 400px;">
         <div class="card shadow-sm">
             <div class="card-body p-4">
-                <h4 class="fw-bold text-center mb-1">Login Dashboard</h4>
-                <p class="text-secondary text-center small mb-4">Masuk untuk mengelola artikel blog</p>
+                <div class="text-center mb-4">
+                    <h1 class="h4 fw-bold mb-1">Login Dashboard</h1>
+                    <p class="text-secondary small mb-0">Masuk untuk mengelola artikel blog</p>
+                </div>
 
-                <div id="login-alert" class="d-none"></div>
-
+                <!-- Pastikan ID form & input sama dengan script login asli Anda -->
                 <form id="login-form">
                     <div class="mb-3">
-                        <label for="username" class="form-label">Username</label>
-                        <input type="text" class="form-control" id="username" value="admin" required>
+                        <label for="username" class="form-label small fw-semibold">Username</label>
+                        <input type="text" id="username" name="username" class="form-control" required autofocus>
                     </div>
-                    <div class="mb-3">
-                        <label for="password" class="form-label">Password</label>
-                        <input type="password" class="form-control" id="password" placeholder="••••••••" required>
+                    <div class="mb-4">
+                        <label for="password" class="form-label small fw-semibold">Password</label>
+                        <input type="password" id="password" name="password" class="form-control" required>
                     </div>
-                    <button type="submit" class="btn btn-dark w-100" id="btn-login">Masuk</button>
+                    <button type="submit" id="btn-login" class="btn btn-primary w-100">Masuk</button>
                 </form>
 
-                <div class="text-center mt-3">
-                    <a href="/" class="small text-decoration-none text-secondary">← Kembali ke Blog</a>
+                <div class="text-center mt-4 pt-3 border-top">
+                    <a href="/" class="text-decoration-none small">&larr; Kembali ke Blog</a>
                 </div>
             </div>
         </div>
-    </div>
+    </main>
 
     <!-- <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+"

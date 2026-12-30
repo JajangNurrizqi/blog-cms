@@ -212,6 +212,31 @@ async function loadSinglePost() {
         return;
     }
 
+    // Jika artikel sudah dirender oleh Server (SSR)
+    if (postDetail && postDetail.dataset.ssr === 'true') {
+        const postId = postDetail.dataset.postId;
+        activePostId = postId;
+
+        const contentEl = document.getElementById('post-raw-content');
+        if (contentEl && window.Utils?.renderMarkdown) {
+            contentEl.innerHTML = Utils.renderMarkdown(contentEl.innerHTML);
+        }
+        if (window.Prism) {
+            window.Prism.highlightAll();
+        }
+
+        // Ambil komentar secara asinkron agar halaman utama langsung tampil instan
+        try {
+            const res = await API.get(`/posts/${encodeURIComponent(slug)}`);
+            commentsSection.classList.remove('d-none');
+            renderComments(res.data.comments || []);
+            setupCommentForm(postId);
+        } catch (err) {
+            Utils.showToast(err.message, 'danger');
+        }
+        return;
+    }
+
     try {
         const res = await API.get(`/posts/${encodeURIComponent(slug)}`);
         const post = res.data;

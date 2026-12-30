@@ -54,15 +54,8 @@ a, .btn-primary {
   .card-img-top, #thumbnail-dropzone { height: 200px !important; }
 }
 
-/* Mencegah teks putih bawaan copy-paste Quill menghilang di background putih */
-[data-bs-theme="light"] #post-detail .ql-editor [style*="color: rgb(255, 255, 255)"],
-[data-bs-theme="light"] #post-detail .ql-editor .ql-color-white {
-    color: inherit !important;
-}
-/* Menghapus background putih bawaan copy-paste Quill di dark mode */
-[data-bs-theme="dark"] #post-detail .ql-editor [style*="background-color: rgb(255, 255, 255)"],
-[data-bs-theme="dark"] #post-detail .ql-editor [style*="background-color: #fff"],
-[data-bs-theme="dark"] #post-detail .ql-editor [style*="background-color: #ffffff"],
-[data-bs-theme="dark"] #post-detail .ql-editor .ql-bg-white {
-    background-color: transparent !important;
+/* Opsional: Paksa teks berwarna putih murni menjadi gelap saat di light mode */
+body:not(.dark) .ql-editor [style*="color: rgb(255, 255, 255)"],
+body:not(.dark) .ql-editor [style*="color: #fff"] {
+  color: #1f2937 !important;
 }
